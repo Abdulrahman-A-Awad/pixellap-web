@@ -15,7 +15,10 @@ interface LogoProps {
   height?: number;
   variant?: keyof typeof SIZES;
   className?: string;
-  /** Load at once (above the fold). Never preloaded: the `link` header carries only fonts + the LCP image. */
+  /**
+   * Load at once (above the fold) but never preloaded: React 19 adds a `link` preload header for every
+   * non-lazy <img> unless fetchPriority is "low". The header is for fonts + the LCP image only.
+   */
   eager?: boolean;
   alt: string;
 }
@@ -37,6 +40,7 @@ export function Logo({ height = 40, variant = 'logo', className, eager, alt }: L
         width={width}
         height={height}
         loading={eager ? 'eager' : undefined}
+        fetchPriority={eager ? 'low' : undefined}
         unoptimized
         className="light:hidden"
       />
@@ -46,6 +50,7 @@ export function Logo({ height = 40, variant = 'logo', className, eager, alt }: L
         width={width}
         height={height}
         loading={eager ? 'eager' : undefined}
+        fetchPriority={eager ? 'low' : undefined}
         unoptimized
         className="hidden light:block"
       />

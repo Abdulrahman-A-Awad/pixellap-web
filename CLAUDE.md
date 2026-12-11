@@ -261,7 +261,8 @@ Next.js frontend for the bilingual (EN/AR) Pixellap site. All content comes from
 - `compress: false` (Nginx compresses), `poweredByHeader: false`; `images.remotePatterns` = the API_URL host's `/storage/**` only.
 - **Response headers stay small (< 4 KB; deploys fail above 8 KB, Nginx 502s above 32k).** Preload only true
   above-the-fold assets, at most 4 `link` entries: the 2 RH-Zak faces + the LCP image (home: the desktop hero poster). The
-  header logo is `eager`, never `priority`/`preload`. next-intl `alternateLinks: false` (`i18n/routing.ts`): its `link`
+  header logo is `eager` + `fetchPriority="low"` (React 19 header-preloads every non-lazy `<img>` otherwise), never
+  `priority`/`preload`. next-intl `alternateLinks: false` (`i18n/routing.ts`): its `link`
   header was copied into the cached headers on every regeneration (2026-12-11: /en 30 KB → 502); hreflang lives in
   `buildMetadata()`.
 - Nginx overwrites `X-Forwarded-For` with the visitor IP — the contact action relies on its first entry.
