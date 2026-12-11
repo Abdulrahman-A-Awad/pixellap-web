@@ -50,6 +50,9 @@ Next.js frontend for the bilingual (EN/AR) Pixellap site. All content comes from
   `cacheTag` + `cacheLife('hours')`, wrapped in React `cache()`. A 404 calls `notFound()`.
 - Cache tags = the API's tags (`site`, `home`, `categories`, `category:{slug}`, `page:{key}`, `sitemap`).
   The API calls `POST /api/revalidate` (header `X-Revalidate-Secret`) → `revalidateTag(tag, { expire: 0 })`.
+  Then, in `after()`, it re-renders the affected pages itself (item pages first: `project:`/`category:`/`page:` → their URLs
+  in both locales, then `/work`, home): a re-render on a VISITOR request streams the shell (`[locale]/loading.tsx`
+  boundary) with 200 before `notFound()` — a soft 404 — so hidden / deleted content must be warmed to get its cached 404.
 - Contact form posts through the Server Action `src/app/[locale]/contact/actions.ts` with `X-Site-Key` and
   `X-Client-IP` (visitor IP) — never from the browser.
 
