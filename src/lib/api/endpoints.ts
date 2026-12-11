@@ -8,6 +8,8 @@ import type {
   Locale,
   PageKey,
   PageResponse,
+  ProjectResponse,
+  ProjectsResponse,
   ServiceCategoriesResponse,
   ServiceCategoriesWithServicesResponse,
   ServiceCategoryResponse,
@@ -62,6 +64,32 @@ export const getCategoriesWithServices = cache((locale: Locale) =>
 
 export const getCategory = cache((slug: string, locale: Locale) =>
   getOr404<ServiceCategoryResponse>(`/service-categories/${encodeURIComponent(slug)}`, locale, [`category:${slug}`]),
+);
+
+/** Portfolio filters (GET /projects). */
+export interface ProjectQuery {
+  category?: string | null;
+  type?: 'photo' | 'video' | null;
+  page?: number;
+}
+
+/** "?category=…&type=…&page=…" in a stable order (one cache entry per combination). */
+export function projectQueryString({ category, type, page }: ProjectQuery = {}): string {
+  const params = new URLSearchParams();
+  if (category) params.set('category', category);
+  if (type) params.set('type', type);
+  if (page && page > 1) params.set('page', String(page));
+  const qs = params.toString();
+  return qs ? `?${qs}` : '';
+}
+
+/** One page of project cards + totals (/work, the /api/work route for "Load more" and filters). */
+export const getProjects = cache((locale: Locale, query: ProjectQuery = {}) =>
+  getOr404<ProjectsResponse>(`/projects${projectQueryString(query)}`, locale, ['projects']),
+);
+
+export const getProject = cache((slug: string, locale: Locale) =>
+  getOr404<ProjectResponse>(`/projects/${encodeURIComponent(slug)}`, locale, [`project:${slug}`, 'projects']),
 );
 
 export const getSitemap = cache(() => getOr404<SitemapResponse>('/sitemap', undefined, ['sitemap']));

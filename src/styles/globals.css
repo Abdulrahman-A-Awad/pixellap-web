@@ -2490,3 +2490,204 @@ html[data-header-hidden] .nav-shell:not(:focus-within) {
       transform var(--dur-base) var(--ease-spring);
   }
 }
+
+/* ───────────────────────────── Portfolio ("Our work") ───────────────────────────── */
+
+/*
+ * Editorial bento (components/work/bento.ts decides the slots; keep the two in sync):
+ * phones 1 column 4:3 · md 2 columns [full 16:9][half 4:5 | half 4:5] · lg 12 columns
+ * [wide 7 (16:10) | narrow 5 (8:7, same height)] [third 4 | third 4 | third 4] (4:3).
+ */
+.work-grid {
+  display: grid;
+  gap: clamp(28px, 3vw, 40px) 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.work-grid > li {
+  --media-ratio: 4 / 3;
+}
+@media (min-width: 768px) {
+  .work-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .work-grid > [data-md='full'] {
+    grid-column: span 2;
+    --media-ratio: 16 / 9;
+  }
+  .work-grid > [data-md='half'] {
+    --media-ratio: 4 / 5;
+  }
+}
+@media (min-width: 1024px) {
+  .work-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .work-grid > [data-slot='wide'] {
+    grid-column: span 7;
+    --media-ratio: 16 / 10;
+  }
+  .work-grid > [data-slot='narrow'] {
+    grid-column: span 5;
+    --media-ratio: 8 / 7;
+  }
+  .work-grid > [data-slot='third'] {
+    grid-column: span 4;
+    --media-ratio: 4 / 3;
+  }
+}
+.work-card-media {
+  aspect-ratio: var(--media-ratio, 4 / 3);
+  box-shadow: var(--card-shadow);
+  transition:
+    box-shadow var(--dur-base) ease,
+    translate var(--dur-base) var(--ease-spring);
+}
+.work-card:hover .work-card-media,
+.work-card:focus-visible .work-card-media {
+  translate: 0 -4px;
+  box-shadow: var(--card-shadow-hover);
+}
+.work-row-item .work-card-media {
+  --media-ratio: 4 / 3;
+}
+/* Gentle zoom on hover (cards, gallery, video thumbnails). */
+.work-card-img {
+  transition: transform 0.9s var(--ease-out-expo);
+}
+.group:hover .work-card-img,
+.group:focus-visible .work-card-img {
+  transform: scale(1.04);
+}
+/* Small solid chips over a photo (category, counts): their own panel, never text on the bare image. */
+.work-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding-inline: 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--card) 86%, transparent);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: saturate(160%) blur(12px);
+  backdrop-filter: saturate(160%) blur(12px);
+}
+/* Play badge: appears on hover over cards with videos; always shown on video thumbnails. */
+.work-play {
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--brand-black) 45%, transparent);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity var(--dur-fast) ease,
+    scale var(--dur-base) var(--ease-spring);
+}
+.work-card:hover .work-play,
+.work-card:focus-visible .work-play {
+  opacity: 1;
+  scale: 1;
+}
+.work-video .work-play {
+  opacity: 1;
+  scale: 1;
+}
+.work-video:hover .work-play {
+  scale: 1.08;
+  background: var(--primary);
+}
+/* New results / "Load more": staggered rise (transform + opacity only). */
+@media (prefers-reduced-motion: no-preference) {
+  .work-grid > [data-enter] {
+    animation: work-enter var(--dur-slow) var(--ease-out-expo) both;
+    animation-delay: calc(var(--enter-i, 0) * 60ms);
+  }
+}
+@keyframes work-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+/* Sticky filter bar: same glass pills as the discipline nav; under the floating navbar. */
+.work-filters {
+  pointer-events: none;
+}
+.work-filters > * {
+  pointer-events: auto;
+}
+
+/* Gallery masonry: natural ratios in columns (3 / 2 / 1); columns follow the reading direction. */
+.work-masonry {
+  columns: 1;
+  column-gap: 20px;
+}
+@media (min-width: 640px) {
+  .work-masonry {
+    columns: 2;
+  }
+}
+@media (min-width: 1024px) {
+  .work-masonry {
+    columns: 3;
+    column-gap: 24px;
+  }
+}
+.work-masonry-item {
+  break-inside: avoid;
+  margin-bottom: 20px;
+}
+@media (min-width: 1024px) {
+  .work-masonry-item {
+    margin-bottom: 24px;
+  }
+}
+
+/* Lightbox: dark in both themes. */
+.lightbox {
+  animation: lightbox-in var(--dur-base) var(--ease-out-expo) both;
+}
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+.lightbox-photo {
+  transition: transform var(--dur-base) var(--ease-out-expo);
+  animation: lightbox-photo-in var(--dur-base) var(--ease-out-expo) both;
+}
+@keyframes lightbox-photo-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+.lightbox-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    background-color var(--dur-fast) ease,
+    transform var(--dur-base) var(--ease-spring);
+}
+.lightbox-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.lightbox-btn:active {
+  transform: scale(0.94);
+}
+.lightbox-btn.absolute:active {
+  transform: translateY(-50%) scale(0.94);
+}

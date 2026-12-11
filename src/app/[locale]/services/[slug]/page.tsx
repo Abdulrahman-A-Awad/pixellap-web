@@ -12,6 +12,7 @@ import { OtherCategories } from '@/components/sections/services/category/OtherCa
 import { ServiceGrid } from '@/components/sections/services/category/ServiceGrid';
 import { DisciplineNav } from '@/components/sections/services/overview/DisciplineNav';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { ProjectRow } from '@/components/work/ProjectRow';
 import { resolveLocale } from '@/i18n/locale';
 import { routing } from '@/i18n/routing';
 import { getCategories, getCategory, getHome, getSite } from '@/lib/api/endpoints';
@@ -134,6 +135,21 @@ export default async function CategoryPage({ params }: PageProps<'/[locale]/serv
             />
           </div>
         </section>
+      )}
+
+      {category.projects.length > 0 && (
+        <div className={tone()}>
+          <ProjectRow
+            id="category-work"
+            eyebrow={t('nav.work')}
+            title={t('work.from_service')}
+            projects={category.projects}
+            t={t}
+            locale={locale}
+            action={{ href: `/work?category=${category.slug}`, label: t('work.view_all') }}
+            showCategory={false}
+          />
+        </div>
       )}
 
       {process && process.steps.length > 0 && (

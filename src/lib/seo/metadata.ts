@@ -12,6 +12,8 @@ interface PageSeo {
   path: string;
   title?: string | null;
   description?: string | null;
+  /** Page-specific share image (e.g. a project cover's 1200×630 JPG crop). Default: the site sharing image. */
+  image?: { url: string; alt: string } | null;
 }
 
 /** public/og-default.jpg — 1200×630 brand image (cube + tagline, JPG ~55 KB), used when nothing else is set. */
@@ -35,21 +37,22 @@ function localizedUrl(locale: string, path: string): string {
  * localized site name as suffix (`settings.site_name`: "Pixellap" / "بكسل لاب").
  * Adds canonical, hreflang alternates (en, ar, x-default), Open Graph and the Twitter card.
  *
- * Share image: always the site sharing image (Settings → SEO, else public/og-default.jpg) — a
+ * Share image: the page's own `image` when given (always a 1200×630 JPG: project covers' `og` crop), else the
+ * site sharing image (Settings → SEO, else public/og-default.jpg) — a
  * 1200×630 JPG that WhatsApp / Facebook / LinkedIn all accept (page photos are large WebP/AVIF of
  * any ratio, which link previews crop badly or ignore).
  */
-export async function buildMetadata({ locale, path, title, description }: PageSeo): Promise<Metadata> {
+export async function buildMetadata({ locale, path, title, description, image }: PageSeo): Promise<Metadata> {
   const { data: site } = await getSite(locale);
   const { settings } = site;
   const resolvedTitle = withSiteSuffix(title || settings.seo_default_title, settings.site_name);
   const resolvedDescription = description || settings.seo_default_description;
   const url = localizedUrl(locale, path);
   const ogImage = {
-    url: settings.og_image || DEFAULT_OG_IMAGE,
+    url: image?.url || settings.og_image || DEFAULT_OG_IMAGE,
     width: 1200,
     height: 630,
-    alt: `${settings.site_name} — ${settings.tagline}`,
+    alt: image?.alt || `${settings.site_name} — ${settings.tagline}`,
     type: 'image/jpeg',
   };
   const otherLocales = routing.locales.filter((l) => l !== locale);

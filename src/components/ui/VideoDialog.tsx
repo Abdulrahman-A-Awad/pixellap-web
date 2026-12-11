@@ -21,12 +21,16 @@ export default function VideoDialog({
   source,
   open,
   close,
+  title,
 }: {
   source: VideoSource;
   open: boolean;
   close: () => void;
+  /** Accessible name of the dialog + iframe (default: "Watch the reel"). */
+  title?: string | null;
 }) {
   const { t } = useSite();
+  const label = title || t('actions.watch_reel');
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useDialog(dialog, open, close);
@@ -49,7 +53,7 @@ export default function VideoDialog({
             transition={{ duration: 0.3, ease: ease.out }}
           >
             <h2 id={titleId} className="sr-only">
-              {t('actions.watch_reel')}
+              {label}
             </h2>
 
             {/* Backdrop: dark in both themes; click closes (not focusable: Esc / close button for keyboards). */}
@@ -76,7 +80,7 @@ export default function VideoDialog({
               {source.kind === 'iframe' ? (
                 <iframe
                   src={source.src}
-                  title={t('actions.watch_reel')}
+                  title={label}
                   className="size-full"
                   allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
                   allowFullScreen

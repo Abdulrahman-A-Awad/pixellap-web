@@ -7,10 +7,11 @@ import { FaqSection } from '@/components/sections/home/FaqSection';
 import { ProcessSection } from '@/components/sections/home/ProcessSection';
 import { ServicesSection } from '@/components/sections/home/ServicesSection';
 import { StatsSection } from '@/components/sections/home/StatsSection';
+import { WorkSection } from '@/components/sections/home/WorkSection';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { resolveLocale } from '@/i18n/locale';
 import { getHome, getSite } from '@/lib/api/endpoints';
-import type { HomeSection, Site, StatsSection as StatsData } from '@/lib/api/types';
+import type { HomeSection, Locale, Site, StatsSection as StatsData } from '@/lib/api/types';
 import { cn } from '@/lib/cn';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { alternateSiteName, organizationJsonLd } from '@/lib/seo/structured-data';
@@ -33,6 +34,8 @@ function rendersOnHome(section: HomeSection, hasAbout: boolean): boolean {
       return !hasAbout && section.items.length > 0;
     case 'services':
       return section.categories.length > 0;
+    case 'work':
+      return section.projects.length > 0;
     case 'process':
       return section.steps.length > 0;
     case 'clients':
@@ -45,7 +48,7 @@ function rendersOnHome(section: HomeSection, hasAbout: boolean): boolean {
 }
 
 /** One home section, by key. Order and visibility come from GET /home. */
-function renderSection(section: HomeSection, site: Site, t: Translate, stats: StatsData | undefined) {
+function renderSection(section: HomeSection, site: Site, t: Translate, stats: StatsData | undefined, locale: Locale) {
   switch (section.key) {
     case 'hero':
       return <Hero hero={section} settings={site.settings} t={t} />;
@@ -60,6 +63,8 @@ function renderSection(section: HomeSection, site: Site, t: Translate, stats: St
       );
     case 'services':
       return <ServicesSection section={section} t={t} />;
+    case 'work':
+      return <WorkSection section={section} t={t} locale={locale} />;
     case 'process':
       return <ProcessSection section={section} />;
     case 'clients':
@@ -122,7 +127,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
             data-section={section.key}
             className={cn(surface && 'tone-surface', i === 0 && section.key !== 'hero' && 'pt-(--header-h)')}
           >
-            {renderSection(section, site, t, stats)}
+            {renderSection(section, site, t, stats, locale)}
           </div>
         );
       })}

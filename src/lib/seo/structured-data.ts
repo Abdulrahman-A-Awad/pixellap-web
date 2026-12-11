@@ -1,6 +1,13 @@
 import { routing } from '@/i18n/routing';
 import { getSite } from '@/lib/api/endpoints';
-import type { Locale, ServiceCategoryDetail, ServiceCategoryWithServices, Site } from '@/lib/api/types';
+import type {
+  Locale,
+  ProjectCard,
+  ProjectDetail,
+  ServiceCategoryDetail,
+  ServiceCategoryWithServices,
+  Site,
+} from '@/lib/api/types';
 import { settingValue, socialLinks } from '@/lib/site/settings';
 import { SITE_URL } from '@/lib/site-url';
 
@@ -168,4 +175,103 @@ export function servicesItemListJsonLd(
       },
     })),
   };
+}
+
+/** The organisation as creator / publisher of a portfolio item. */
+function organizationRef(site: Site, locale: Locale, alternateName: string | null): Record<string, unknown> {
+  return {
+    '@type': 'Organization',
+    name: site.settings.site_name,
+    ...(alternateName ? { alternateName } : {}),
+    url: `${SITE_URL}/${locale}`,
+    logo: `${SITE_URL}/brand/pixellap-logo.svg`,
+  };
+}
+
+/** /work: a CollectionPage listing the first page of projects. */
+export function workPageJsonLd(
+  title: string,
+  description: string | null,
+  projects: ProjectCard[],
+  site: Site,
+  locale: Locale,
+  alternateName: string | null = null,
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: title,
+    ...(description ? { description } : {}),
+    url: `${SITE_URL}/${locale}/work`,
+    publisher: organizationRef(site, locale, alternateName),
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: projects.map((project, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: `${SITE_URL}/${locale}/work/${project.slug}`,
+        name: project.title,
+      })),
+    },
+  };
+}
+
+/**
+ * A project page: CreativeWork (creator = the agency, about = the service), its photos as an
+ * ImageGallery and every video that has a thumbnail as a VideoObject — one @graph.
+ */
+export function projectJsonLd(
+  project: ProjectDetail,
+  site: Site,
+  locale: Locale,
+  alternateName: string | null = null,
+): Record<string, unknown> {
+  const url = `${SITE_URL}/${locale}/work/${project.slug}`;
+  const description = project.seo.description ?? project.summary ?? undefined;
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'CreativeWork',
+      '@id': `${url}#work`,
+      name: project.title,
+      ...(description ? { description } : {}),
+      url,
+      inLanguage: locale,
+      ...(project.cover ? { image: project.og_image ?? project.cover.url } : {}),
+      ...(project.year ? { dateCreated: String(project.year) } : {}),
+      ...(project.updated_at ? { dateModified: project.updated_at } : {}),
+      ...(project.category ? { genre: project.category.title } : {}),
+      ...(project.client ? { sourceOrganization: { '@type': 'Organization', name: project.client } } : {}),
+      creator: organizationRef(site, locale, alternateName),
+    },
+  ];
+
+  if (project.gallery.length > 0) {
+    graph.push({
+      '@type': 'ImageGallery',
+      name: project.title,
+      url,
+      isPartOf: { '@id': `${url}#work` },
+      image: project.gallery.map((photo) => ({
+        '@type': 'ImageObject',
+        contentUrl: photo.url,
+        ...(photo.width && photo.height ? { width: photo.width, height: photo.height } : {}),
+        ...(photo.caption || photo.alt ? { caption: photo.caption ?? photo.alt } : {}),
+      })),
+    });
+  }
+
+  for (const video of project.videos) {
+    if (!video.thumbnail) continue; // thumbnailUrl is required for a VideoObject
+    graph.push({
+      '@type': 'VideoObject',
+      name: video.title ?? project.title,
+      description: description ?? project.title,
+      thumbnailUrl: video.thumbnail.url,
+      ...(project.updated_at ? { uploadDate: project.updated_at } : {}),
+      ...(video.file ? { contentUrl: video.file.url } : video.url ? { embedUrl: video.url } : {}),
+      isPartOf: { '@id': `${url}#work` },
+    });
+  }
+
+  return { '@context': 'https://schema.org', '@graph': graph };
 }
