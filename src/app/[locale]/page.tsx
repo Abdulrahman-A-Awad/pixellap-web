@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Fragment } from 'react';
 import { ContactCtaBand } from '@/components/sections/ContactCtaBand';
 import { Hero } from '@/components/sections/hero/Hero';
 import { AboutTeaser } from '@/components/sections/home/AboutTeaser';
@@ -8,6 +9,7 @@ import { ProcessSection } from '@/components/sections/home/ProcessSection';
 import { ServicesSection } from '@/components/sections/home/ServicesSection';
 import { StatsSection } from '@/components/sections/home/StatsSection';
 import { WorkSection } from '@/components/sections/home/WorkSection';
+import { ShowreelSection } from '@/components/sections/showreel/ShowreelSection';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { resolveLocale } from '@/i18n/locale';
 import { getHome, getSite } from '@/lib/api/endpoints';
@@ -51,7 +53,7 @@ function rendersOnHome(section: HomeSection, hasAbout: boolean): boolean {
 function renderSection(section: HomeSection, site: Site, t: Translate, stats: StatsData | undefined, locale: Locale) {
   switch (section.key) {
     case 'hero':
-      return <Hero hero={section} settings={site.settings} t={t} />;
+      return <Hero hero={section} settings={site.settings} t={t} showreelSection={site.showreel.enabled} />;
     case 'stats':
       return (
         <StatsSection
@@ -122,13 +124,18 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         const surface = banded && band++ % 2 === 0;
         return (
           // If editors hide/move the hero, keep the first section clear of the fixed header.
-          <div
-            key={section.key}
-            data-section={section.key}
-            className={cn(surface && 'tone-surface', i === 0 && section.key !== 'hero' && 'pt-(--header-h)')}
-          >
-            {renderSection(section, site, t, stats, locale)}
-          </div>
+          <Fragment key={section.key}>
+            <div
+              data-section={section.key}
+              className={cn(surface && 'tone-surface', i === 0 && section.key !== 'hero' && 'pt-(--header-h)')}
+            >
+              {renderSection(section, site, t, stats, locale)}
+            </div>
+            {/* The showreel sits right after the hero (outside the bg / surface bands). */}
+            {section.key === 'hero' && site.showreel.enabled && (
+              <ShowreelSection reel={site.showreel} label={t('showreel.label')} />
+            )}
+          </Fragment>
         );
       })}
       <JsonLd data={organizationJsonLd(site, locale, await alternateSiteName(locale))} />

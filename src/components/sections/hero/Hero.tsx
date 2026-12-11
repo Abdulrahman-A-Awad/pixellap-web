@@ -16,6 +16,8 @@ interface HeroProps {
   hero: HeroSection;
   settings: SiteSettings;
   t: Translate;
+  /** The home page renders the showreel section: the reel button scrolls to it and plays with sound. */
+  showreelSection?: boolean;
 }
 
 const secondaryClass = buttonClasses('ghost', 'border border-border px-5 backdrop-blur-sm hover:border-primary');
@@ -28,8 +30,10 @@ const secondaryClass = buttonClasses('ghost', 'border border-border px-5 backdro
  * All copy is server-rendered (readable without JS — this is the LCP); the 3D scene / video /
  * poster is decided on the client by SceneGate. No eyebrow and no stat chips: the hero stays calm.
  */
-export function Hero({ hero, settings, t }: HeroProps) {
-  const showreel = settingValue(settings.showreel_url);
+export function Hero({ hero, settings, t, showreelSection = false }: HeroProps) {
+  // With the home showreel section the button scrolls there and plays with sound (#showreel);
+  // otherwise it opens the dialog with the Settings link (#reel).
+  const showreel = showreelSection || settingValue(settings.showreel_url);
   const title = settings.tagline;
   const primary = hero.cta ?? { label: t('actions.start_project'), url: '/contact' };
   const secondary = hero.cta2 ?? { label: t('actions.explore_services'), url: '/services' };
@@ -75,9 +79,9 @@ export function Hero({ hero, settings, t }: HeroProps) {
                 {secondary.label}
               </CtaLink>
 
-              {/* Automatic: only with a showreel link in Settings (opens ui/VideoModal via #reel). */}
+              {/* Automatic: the home showreel section (#showreel) or a showreel link in Settings (#reel → dialog). */}
               {showreel && (
-                <a href="#reel" className={cn(secondaryClass, 'ps-2')}>
+                <a href={showreelSection ? '#showreel' : '#reel'} className={cn(secondaryClass, 'ps-2')}>
                   <span className="inline-flex size-7 items-center justify-center rounded-pill bg-primary text-on-primary">
                     <Play aria-hidden="true" className="size-3.5 translate-x-px fill-current" />
                   </span>

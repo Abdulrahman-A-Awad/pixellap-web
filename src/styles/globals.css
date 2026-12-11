@@ -2691,3 +2691,177 @@ html[data-header-hidden] .nav-shell:not(:focus-within) {
 .lightbox-btn.absolute:active {
   transform: translateY(-50%) scale(0.94);
 }
+
+/* ───────────────────────────── Home showreel ───────────────────────────── */
+
+/*
+ * Card → full-bleed: --reel-p (0 → 1, written by ShowreelPlayer while scrolling) drives a clip-path inset
+ * (no layout work). Start = ~92% (phones) / ~80% (md+) wide with 28px corners; end = edge to edge.
+ * The frame keeps 16:9 and never gets taller than the viewport.
+ */
+.reel {
+  --reel-inset: 4%;
+}
+@media (min-width: 768px) {
+  .reel {
+    --reel-inset: 10%;
+  }
+}
+.reel-frame {
+  position: relative;
+  width: 100%;
+  /* Fits under the floating navbar on every laptop (1366×657 included). */
+  height: min(56.25vw, calc(100svh - var(--header-h) - 16px));
+  clip-path: inset(
+    calc((1 - var(--reel-p, 1)) * 2%) calc((1 - var(--reel-p, 1)) * var(--reel-inset)) round
+      calc((1 - var(--reel-p, 1)) * 28px)
+  );
+  will-change: clip-path;
+}
+.reel-stage:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--brand-lavender);
+}
+.reel-shade {
+  background:
+    radial-gradient(60% 50% at 50% 50%, rgba(0, 0, 0, 0.32), transparent 70%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent 35%);
+  transition: opacity var(--dur-base) ease;
+}
+.reel[data-mode='full'] .reel-shade {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 30%);
+}
+.reel[data-mode='full']:not([data-controls]) .reel-shade {
+  opacity: 0;
+}
+/* Centre "Watch with sound": glass pill, white in both themes (it sits on video). */
+.reel-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 24px 8px 8px;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
+  transition:
+    transform var(--dur-base) var(--ease-spring),
+    background-color var(--dur-fast) ease;
+}
+[dir='rtl'] .reel-cta {
+  padding: 8px 8px 8px 24px;
+}
+.reel-cta:hover {
+  background: rgba(0, 0, 0, 0.45);
+}
+.reel-cta:hover .reel-cta-icon {
+  transform: scale(1.06);
+}
+.reel-cta-icon {
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+.reel-cta:focus-visible {
+  outline: 3px solid var(--brand-lavender);
+  outline-offset: 4px;
+}
+/* Round glass buttons (loop pause, film controls). */
+.reel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    background-color var(--dur-fast) ease,
+    transform var(--dur-base) var(--ease-spring);
+}
+.reel-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+.reel-btn:active {
+  transform: scale(0.94);
+}
+.reel-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.reel-btn-wide {
+  width: auto;
+  padding-inline: 14px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+/* Film control bar: dark glass in both themes; slides away while the film plays untouched. */
+.reel-bar {
+  transition:
+    opacity var(--dur-base) ease,
+    translate var(--dur-base) var(--ease-out-expo);
+}
+.reel-bar-inner {
+  max-width: 920px;
+  margin-inline: auto;
+  color: #fff;
+  background: rgba(10, 6, 24, 0.55);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.reel[data-mode='full']:not([data-controls]) .reel-bar {
+  opacity: 0;
+  translate: 0 10px;
+  pointer-events: none;
+}
+.reel[data-mode='full']:not([data-controls]) .reel-stage {
+  cursor: none;
+}
+.reel-bar:focus-within {
+  opacity: 1 !important;
+  translate: 0 0 !important;
+  pointer-events: auto !important;
+}
+/* Seek bar (always LTR): white fill up to --reel-progress. */
+.reel-range {
+  appearance: none;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+}
+.reel-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #fff var(--reel-progress, 0%), rgba(255, 255, 255, 0.28) 0);
+}
+.reel-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #fff var(--reel-progress, 0%), rgba(255, 255, 255, 0.28) 0);
+}
+.reel-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.reel-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+}
+.reel-range:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  border-radius: 4px;
+}

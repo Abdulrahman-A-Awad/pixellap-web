@@ -242,6 +242,13 @@ Next.js frontend for the bilingual (EN/AR) Pixellap site. All content comes from
   → home `StatsSection`, `ProcessSection`, `ClientsSection` (home CMS data) → ONE `ContactCtaBand`: the page `cta`
   block, else the home `contact_cta`. Content sections alternate `tone-surface` (first after the hero = surface).
   JSON-LD `aboutPageJsonLd` (AboutPage + Organization).
+- **Showreel** (`sections/showreel/*`, home only, right after the hero, when `site.showreel.enabled`): `ShowreelPlayer` =
+  rounded card → full-bleed via ONE var (`--reel-p`, rAF only while near) → clip-path inset; muted WebM/MP4 teaser loop
+  (no src until near, plays ≥ 40% visible + tab visible; reduced motion / Save-Data: poster + button only; loop pause
+  button); "Watch with sound" starts the full film (720p phones / slow / Save-Data, else 1080p) INSIDE the click (gesture →
+  sound on iOS); glass bar (play, mute, LTR seek, time, full screen / iOS webkitEnterFullscreen, YouTube link), auto-hide,
+  keys Space/K M F ←/→. Any link to `#showreel` (hero button when the section exists; else `#reel` → VideoModal) starts
+  it. Strings: ui group `showreel`.
 - **Portfolio** (`components/work/*`): nav order Home · Services · Our work · About · Contact (`layout/nav.ts`;
   `navItems(site)` drops "Our work" while `site.nav.has_work` is false — header, mobile menu, footer). /work = `WorkHero`
   (CMS page `work` + counts) → `WorkExplorer` (client: sticky glass pill filters synced to ?category/?type with
