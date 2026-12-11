@@ -25,7 +25,9 @@ export async function generateStaticParams() {
   const slugs = new Set(
     data.map((e) => e.path.match(/^\/[a-z]{2}\/work\/([a-z0-9-]+)$/)?.[1]).filter((s): s is string => !!s),
   );
-  return [...slugs].map((slug) => ({ slug }));
+  // Cache Components refuses an empty list. With no visible project (portfolio hidden) prerender one
+  // placeholder slug: the API answers 404, so it builds the normal not-found page.
+  return slugs.size > 0 ? [...slugs].map((slug) => ({ slug })) : [{ slug: 'none' }];
 }
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/work/[slug]'>): Promise<Metadata> {
