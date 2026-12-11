@@ -14,6 +14,8 @@ interface PageSeo {
   description?: string | null;
   /** Page-specific share image (e.g. a project cover's 1200×630 JPG crop). Default: the site sharing image. */
   image?: { url: string; alt: string } | null;
+  /** Keep this page out of search results (e.g. /work while it has no projects). */
+  noindex?: boolean;
 }
 
 /** public/og-default.jpg — 1200×630 brand image (cube + tagline, JPG ~55 KB), used when nothing else is set. */
@@ -42,7 +44,14 @@ function localizedUrl(locale: string, path: string): string {
  * 1200×630 JPG that WhatsApp / Facebook / LinkedIn all accept (page photos are large WebP/AVIF of
  * any ratio, which link previews crop badly or ignore).
  */
-export async function buildMetadata({ locale, path, title, description, image }: PageSeo): Promise<Metadata> {
+export async function buildMetadata({
+  locale,
+  path,
+  title,
+  description,
+  image,
+  noindex = false,
+}: PageSeo): Promise<Metadata> {
   const { data: site } = await getSite(locale);
   const { settings } = site;
   const resolvedTitle = withSiteSuffix(title || settings.seo_default_title, settings.site_name);
@@ -62,7 +71,11 @@ export async function buildMetadata({ locale, path, title, description, image }:
     title: { absolute: resolvedTitle },
     description: resolvedDescription,
     // Pre-launch: every page (the [locale] layout uses this too) is noindex, nofollow.
-    ...(PRELAUNCH && { robots: { index: false, follow: false } }),
+    ...(PRELAUNCH
+      ? { robots: { index: false, follow: false } }
+      : noindex
+        ? { robots: { index: false, follow: true } }
+        : {}),
     alternates: {
       canonical: url,
       languages: {

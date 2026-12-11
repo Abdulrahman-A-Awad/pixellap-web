@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSite } from '@/components/providers/SiteProvider';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
-import { NAV_ITEMS, isActive } from './nav';
+import { isActive, navItems } from './nav';
 
 interface Indicator {
   x: number;
@@ -19,12 +19,13 @@ interface Indicator {
  * The pill is measured from the links' boxes, so it works for any label length and in RTL.
  */
 export function NavLinks() {
-  const { t } = useSite();
+  const { site, t } = useSite();
+  const items = useMemo(() => navItems(site), [site]);
   const pathname = usePathname();
   const list = useRef<HTMLUListElement>(null);
   const [indicator, setIndicator] = useState<Indicator | null>(null);
 
-  const activeIndex = NAV_ITEMS.findIndex((item) => isActive(pathname, item.href));
+  const activeIndex = items.findIndex((item) => isActive(pathname, item.href));
 
   const measure = useCallback(
     (instant: boolean) => {
@@ -71,7 +72,7 @@ export function NavLinks() {
           style={{ left: 0, translate: `${indicator.x}px -50%`, width: indicator.width }}
         />
       )}
-      {NAV_ITEMS.map((item, i) => {
+      {items.map((item, i) => {
         const active = i === activeIndex;
         return (
           <li key={item.href} className="relative">

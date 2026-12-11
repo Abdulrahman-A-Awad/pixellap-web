@@ -7,7 +7,7 @@ import { formatPhone, telHref } from '@/lib/site/format';
 import { settingValue } from '@/lib/site/settings';
 import type { Translate } from '@/lib/site/translate';
 import { CurrentYear } from './CurrentYear';
-import { NAV_ITEMS } from './nav';
+import { navItems } from './nav';
 import { SocialLinks } from './SocialLinks';
 
 function Heading({ children }: { children: ReactNode }) {
@@ -38,7 +38,7 @@ export function Footer({ site, t }: { site: Site; t: Translate }) {
         <nav aria-label={t('footer.quick_links')} className="lg:col-span-2">
           <Heading>{t('footer.quick_links')}</Heading>
           <ul className="flex flex-col gap-2.5">
-            {NAV_ITEMS.map((item) => (
+            {navItems(site).map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className={linkClass}>
                   {t(item.label)}

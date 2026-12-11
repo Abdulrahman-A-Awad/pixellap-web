@@ -242,6 +242,19 @@ Next.js frontend for the bilingual (EN/AR) Pixellap site. All content comes from
   → home `StatsSection`, `ProcessSection`, `ClientsSection` (home CMS data) → ONE `ContactCtaBand`: the page `cta`
   block, else the home `contact_cta`. Content sections alternate `tone-surface` (first after the hero = surface).
   JSON-LD `aboutPageJsonLd` (AboutPage + Organization).
+- **Portfolio** (`components/work/*`): nav order Home · Services · Our work · About · Contact (`layout/nav.ts`;
+  `navItems(site)` drops "Our work" while `site.nav.has_work` is false — header, mobile menu, footer). /work = `WorkHero`
+  (CMS page `work` + counts) → `WorkExplorer` (client: sticky glass pill filters synced to ?category/?type with
+  history.replaceState AFTER hydration — the first page stays prerendered; data from `/api/work`, the API key stays
+  server-side; "Load more") over `WorkGrid` (bento slots + matching `sizes` from `work/bento.ts`, ONE source).
+  No visible project → hero + `WorkComingSoon`, `noindex` (buildMetadata), not a 404; the API leaves /work out of the
+  sitemap and the home `work` section / category `projects` are empty (both hide). `ProjectCard` renders in server AND
+  client parents (only `CardPreview` is a client island): blur placeholder from the API, hover clip preview, solid chips.
+  /work/[slug]: `ProjectHero` (reuses `.category-hero-*`), `ProjectMeta`, story, `ProjectGallery` (masonry) → lazy
+  `Lightbox` (stage keyed by photo; RTL-aware arrows/swipe; zoom + pan), `ProjectVideos` (links open `VideoButton` →
+  the privacy dialog on click; uploaded clips muted inline), `NextProject`, `ProjectRow` (related; also the category
+  page row). OG image = `project.og_image`; JSON-LD `projectJsonLd` / `workPageJsonLd`. Cache tags `projects`,
+  `project:{slug}`.
 - SEO: `app/sitemap.ts` (from GET /sitemap, en/ar alternates) and `app/robots.ts`. `buildMetadata` falls back to
   `settings.og_image` for pages without their own image.
 - After seeding new ui strings, the Next data cache may still hold the old `/site`: POST the `site` tag to

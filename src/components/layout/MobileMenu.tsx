@@ -12,7 +12,7 @@ import { cn } from '@/lib/cn';
 import { lockScroll } from '@/lib/motion/lenis';
 import { whatsappUrl } from '@/lib/site/settings';
 import { LanguageSwitch } from './LanguageSwitch';
-import { NAV_ITEMS, isActive } from './nav';
+import { isActive, navItems } from './nav';
 import { ThemeToggle } from './ThemeToggle';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -30,6 +30,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const whatsapp = whatsappUrl(site.settings);
+  const items = navItems(site);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -116,7 +117,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
 
               <nav aria-label={t('misc.main_navigation')} className="px-5 pt-2 pb-6">
                 <ul className="flex flex-col">
-                  {NAV_ITEMS.map((item, index) => {
+                  {items.map((item, index) => {
                     const active = isActive(pathname, item.href);
                     return (
                       <motion.li
@@ -153,7 +154,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
                 className="flex flex-col gap-5 px-5 pb-5"
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: EASE, delay: 0.06 + NAV_ITEMS.length * 0.06 }}
+                transition={{ duration: 0.45, ease: EASE, delay: 0.06 + items.length * 0.06 }}
               >
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Link href="/contact" onClick={onClose} className={buttonClasses('primary', 'w-full')}>
