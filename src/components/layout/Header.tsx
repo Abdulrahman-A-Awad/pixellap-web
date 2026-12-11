@@ -56,8 +56,8 @@ export function Header() {
       <header data-header className="nav-shell" data-compact={compact ? '' : undefined}>
         <div data-nav-pill className="nav-pill header-in flex items-center gap-3 ps-5 pe-2 lg:gap-4 lg:ps-6">
           <Link href="/" className="me-auto inline-flex items-center rounded-md" aria-label={siteName}>
-            <Logo variant="horizontal" height={36} alt={siteName} priority className="hidden lg:inline-flex" />
-            <Logo variant="horizontal" height={30} alt={siteName} priority className="lg:hidden" />
+            <Logo variant="horizontal" height={36} alt={siteName} eager className="hidden lg:inline-flex" />
+            <Logo variant="horizontal" height={30} alt={siteName} eager className="lg:hidden" />
           </Link>
 
           <nav aria-label={t('misc.main_navigation')} className="hidden lg:block">

@@ -15,7 +15,8 @@ interface LogoProps {
   height?: number;
   variant?: keyof typeof SIZES;
   className?: string;
-  priority?: boolean;
+  /** Load at once (above the fold). Never preloaded: the `link` header carries only fonts + the LCP image. */
+  eager?: boolean;
   alt: string;
 }
 
@@ -23,7 +24,7 @@ interface LogoProps {
  * Brand logo that follows the theme without JS: the white file shows in dark mode,
  * the colored one in light mode (both are tiny SVGs).
  */
-export function Logo({ height = 40, variant = 'logo', className, priority, alt }: LogoProps) {
+export function Logo({ height = 40, variant = 'logo', className, eager, alt }: LogoProps) {
   const size = SIZES[variant];
   const width = Math.round((size.width / size.height) * height);
   const base = `/brand/${size.file}`;
@@ -35,7 +36,7 @@ export function Logo({ height = 40, variant = 'logo', className, priority, alt }
         alt={alt}
         width={width}
         height={height}
-        priority={priority}
+        loading={eager ? 'eager' : undefined}
         unoptimized
         className="light:hidden"
       />
@@ -44,7 +45,7 @@ export function Logo({ height = 40, variant = 'logo', className, priority, alt }
         alt={alt}
         width={width}
         height={height}
-        priority={priority}
+        loading={eager ? 'eager' : undefined}
         unoptimized
         className="hidden light:block"
       />
